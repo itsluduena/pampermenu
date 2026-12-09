@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pamper's King — Carta Digital</title>
+  <!-- Tipografías con personalidad de rotisería / comida rápida clásica -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-paper: #141416;       /* Gris oscuro casi negro de fondo */
+      --bg-card: #ffffff;        /* Blanco para tarjetas */
+      --bg-surface: #1e1e22;     /* Gris muy oscuro para superficies auxiliares */
+      --bg-soft: #f4f4f6;        /* Blanco grisáceo suave para filas/etiquetas */
+      --red-brand: #d62828;      /* Rojo vibrante principal */
+      --red-dark: #a61b1b;       /* Rojo oscuro */
+      --ink-dark: #121214;       /* Casi negro para bordes, sombras y textos principales */
+      --ink-muted: #52525b;      /* Gris neutro para descripciones sobre blanco */
+      --ink-light-muted: #a1a1aa;/* Gris claro para textos sobre fondo oscuro */
+      --border-soft: #d4d4d8;    /* Borde gris claro sobre blanco */
+      --border-dark: #2c2c32;    /* Borde gris oscuro sobre fondo oscuro */
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-paper);
+      background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+      background-size: 18px 18px;
+      color: #ffffff;
+      line-height: 1.45;
+      padding-bottom: 60px;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .brand-font {
+      font-family: 'Fredoka', cursive, sans-serif;
+    }
+
+    /* ================= ANIMACIONES GLOBALES ================= */
+    @keyframes headerSlideDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes logoFloat {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-3px) rotate(-1.5deg); }
+    }
+
+    /* ================= POP-UP DE BIENVENIDA ================= */
+    @keyframes popupBounceIn {
+      0% { opacity: 0; transform: scale(0.55) translateY(25px); }
+      65% { opacity: 1; transform: scale(1.04) translateY(-4px); }
+      85% { transform: scale(0.98) translateY(1px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes popupCrownWiggle {
+      0%, 100% { transform: rotate(-6deg) scale(1); }
+      50% { transform: rotate(6deg) scale(1.12); }
+    }
+
+    @keyframes popupProgress2s {
+      0% { transform: scaleX(1); }
+      100% { transform: scaleX(0); }
+    }
+
+    .welcome-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background-color: rgba(18, 18, 20, 0.78);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      cursor: pointer;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    .welcome-backdrop.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .welcome-popup {
+      position: relative;
+      width: 100%;
+      max-width: 380px;
+      background-color: var(--red-brand);
+      background-image: radial-gradient(rgba(18, 18, 20, 0.14) 1.5px, transparent 1.5px);
+      background-size: 16px 16px;
+      border: 4px solid var(--ink-dark);
+      border-radius: 24px;
+      box-shadow: 8px 8px 0 var(--ink-dark);
+      padding: 28px 22px 22px;
+      text-align: center;
+      color: #ffffff;
+      animation: popupBounceIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+
+    .welcome-backdrop.hide .welcome-popup {
+      transform: scale(0.85);
+      opacity: 0;
+    }
+
+    .welcome-crown {
+      font-size: 2.2rem;
+      line-height: 1;
+      margin-bottom: 6px;
+      filter: drop-shadow(2px 2px 0 var(--ink-dark));
+      animation: popupCrownWiggle 1.2s ease-in-out infinite;
+    }
+
+    .welcome-logo-card {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 14px;
+      border-radius: 22px;
+      background-color: #ffffff;
+      border: 3.5px solid var(--ink-dark);
+      box-shadow: 5px 5px 0 var(--ink-dark);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .welcome-logo-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .welcome-kicker {
+      display: inline-block;
+      background-color: var(--ink-dark);
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      padding: 3px 12px;
+      border-radius: 99px;
+      margin-bottom: 6px;
+    }
+
+    .welcome-title {
+      font-size: 2rem;
+      color: #ffffff;
+      text-transform: uppercase;
+      line-height: 1.05;
+      text-shadow: 3px 3px 0 var(--ink-dark);
+      margin-bottom: 10px;
+    }
+
+    .welcome-subtitle {
+      background-color: #ffffff;
+      color: var(--ink-dark);
+      border: 2px solid var(--ink-dark);
+      box-shadow: 3px 3px 0 var(--ink-dark);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin-bottom: 16px;
+    }
+
+    .welcome-tap-hint {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.92);
+      margin-bottom: 10px;
+    }
+
+    .welcome-loader {
+      width: 100%;
+      height: 8px;
+      background-color: rgba(18, 18, 20, 0.35);
+      border: 2px solid var(--ink-dark);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .welcome-loader-fill {
+      width: 100%;
+      height: 100%;
+      background-color: #ffffff;
+      transform-origin: left center;
+      animation: popupProgress2s 2s linear forwards;
+    }
+
+    /* ================= ENCABEZADO PRINCIPAL (NO FIJO) ================= */
+    header {
+      background-color: var(--red-brand);
+      color: #ffffff;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 4px solid var(--ink-dark);
+      animation: headerSlideDown 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo-box {
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      background-color: #ffffff;
+      border: 3px solid var(--ink-dark);
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 3px 3px 0 var(--ink-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: logoFloat 3.6s ease-in-out infinite;
+    }
+
+    .logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .brand-title h1 {
+      font-size: 1.6rem;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      line-height: 1.1;
+      color: #ffffff;
+      text-shadow: 2px 2px 0 var(--ink-dark);
+    }
+
+    .brand-title span {
+      display: inline-block;
+      background-color: #ffffff;
+      color: var(--ink-dark);
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 6px;
+      border: 1.5px solid var(--ink-dark);
+      margin-top: 4px;
+    }
+
+    /* ================= BARRA DE CATEGORÍAS FIJA ARRIBA ================= */
+    .nav-wrapper {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background-color: var(--bg-surface);
+      border-bottom: 3px solid var(--ink-dark);
+      padding: 10px 14px;
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    }
+
+    .nav-wrapper::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-list {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      gap: 8px;
+    }
+
+    .nav-pill {
+      text-decoration: none;
+      background-color: #ffffff;
+      color: var(--ink-dark);
+      border: 2px solid var(--ink-dark);
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      box-shadow: 2px 2px 0 var(--ink-dark);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s, color 0.2s;
+    }
+
+    .nav-pill:hover,
+    .nav-pill.active {
+      background-color: var(--red-brand);
+      color: #ffffff;
+      transform: translateY(-2px);
+    }
+
+    .nav-pill:active {
+      transform: translateY(1px);
+    }
+
+    /* ================= CONTENEDOR PRINCIPAL ================= */
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px 16px;
+    }
+
+    .menu-section {
+      margin-bottom: 40px;
+      scroll-margin-top: 72px;
+    }
+
+    .section-header {
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .section-title {
+      font-size: 1.75rem;
+      color: #ffffff;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      background: linear-gradient(transparent 55%, var(--red-brand) 55%);
+      padding: 0 6px;
+      display: inline-block;
+    }
+
+    .section-note {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink-light-muted);
+    }
+
+    /* Grilla responsiva */
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 16px;
+    }
+
+    /* ================= TARJETAS DE PRODUCTO ================= */
+    .dish-card {
+      background-color: var(--bg-card);
+      color: var(--ink-dark);
+      border: 2.5px solid var(--ink-dark);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 4px 4px 0 var(--ink-dark);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      transform: translateY(22px);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, opacity 0.45s ease;
+    }
+
+    .dish-card.reveal {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .dish-card.reveal:hover {
+      transform: translateY(-4px);
+      box-shadow: 6px 6px 0 var(--red-brand);
+    }
+
+    .dish-card.special-card {
+      background-color: #ffffff;
+      border: 3px solid var(--red-brand);
+      box-shadow: 5px 5px 0 var(--red-brand);
+    }
+
+    .dish-card.special-card.reveal:hover {
+      box-shadow: 7px 7px 0 #ffffff;
+    }
+
+    .dish-title-highlight {
+      display: inline-block;
+      background-color: var(--ink-dark);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 1.05rem;
+      padding: 2px 10px;
+      border-radius: 6px;
+      border: 1.5px solid var(--ink-dark);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .dish-card.special-card .dish-title-highlight {
+      background-color: var(--red-brand);
+      color: #ffffff;
+    }
+
+    .dish-desc {
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      font-weight: 500;
+      margin-bottom: 14px;
+    }
+
+    .dish-quote {
+      display: block;
+      margin-top: 6px;
+      font-weight: 800;
+      color: var(--red-brand);
+      font-style: italic;
+    }
+
+    .variants-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 2px dashed var(--border-soft);
+    }
+
+    .variant-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background-color: var(--bg-soft);
+      border: 1.5px solid var(--ink-dark);
+      border-radius: 10px;
+      padding: 8px 12px;
+      transition: background-color 0.15s, transform 0.15s;
+    }
+
+    .variant-row:hover {
+      background-color: #ebebef;
+      transform: translateX(2px);
+    }
+
+    .variant-label {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--ink-dark);
+      line-height: 1.25;
+    }
+
+    .variant-price {
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: #ffffff;
+      background-color: var(--red-brand);
+      border: 1.5px solid var(--ink-dark);
+      border-radius: 7px;
+      padding: 2px 9px;
+      box-shadow: 2px 2px 0 var(--ink-dark);
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 600px) {
+      .brand-title h1 { font-size: 1.35rem; }
+      .welcome-popup { padding: 24px 18px 18px; }
+      .welcome-title { font-size: 1.75rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- VENTANA POP-UP DE BIENVENIDA (DURA 2 SEGUNDOS O SE CIERRA AL TOCAR EN CUALQUIER LADO) -->
+  <div class="welcome-backdrop" id="welcome-backdrop" onclick="dismissWelcome()">
+    <div class="welcome-popup" role="dialog" aria-modal="true" aria-label="Bienvenida a Pamper's King">
+      <div class="welcome-crown">👑</div>
+      <div class="welcome-logo-card">
+        <img 
+          src="http://imgfz.com/i/QdMJ5na.png" 
+          alt="Logo Pamper's King"
+          onerror="this.src='https://via.placeholder.com/150/ffffff/121214?text=PK'">
+      </div>
+      <span class="welcome-kicker">¡Bienvenido a</span>
+      <h2 class="welcome-title brand-font">Pamper's King!</h2>
+      <p class="welcome-subtitle">🍕 Pizzas • Sándwiches • Especialidades 🍔</p>
+      <p class="welcome-tap-hint">Tocá en cualquier lado para entrar</p>
+      <div class="welcome-loader">
+        <div class="welcome-loader-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ENCABEZADO PRINCIPAL (NO FIJO, SE DESPLAZA CON LA PÁGINA) -->
+  <header>
+    <div class="header-left">
+      <div class="logo-box">
+        <img 
+          src="http://imgfz.com/i/QdMJ5na.png" 
+          alt="Logo Pamper's King"
+          onerror="this.src='https://via.placeholder.com/150/ffffff/121214?text=PK'">
+      </div>
+      <div class="brand-title">
+        <h1>Pamper's King</h1>
+        <span>CARTA DIGITAL • LISTA DE PRECIOS</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- NAVEGACIÓN POR CATEGORÍAS (ÚNICO BANNER FIJO AL DESPLAZAR) -->
+  <div class="nav-wrapper" id="nav-wrapper">
+    <nav class="nav-list">
+      <a href="#sec-pizzas" class="nav-pill active">🍕 Pizzas</a>
+      <a href="#sec-sandwiches" class="nav-pill">🍔 Sándwiches</a>
+      <a href="#sec-especiales" class="nav-pill">👑 Especiales & Al Plato</a>
+      <a href="#sec-miga" class="nav-pill">🥪 Miga & Tostados</a>
+      <a href="#sec-papas" class="nav-pill">🍟 Papas</a>
+      <a href="#sec-picadas" class="nav-pill">🍽️ Picadas</a>
+      <a href="#sec-bebidas" class="nav-pill">🥤 Bebidas</a>
+    </nav>
+  </div>
+
+  <!-- CONTENIDO DE LA CARTA -->
+  <main id="menu-container"></main>
+
+  <script>
+    const PIZZA_CHICA_LABEL = "Chica (1/4mt, 25cm = 5 Porciones)";
+    const PIZZA_GRANDE_LABEL = "Grande (1/2mt, 50cm = 10 Porciones)";
+
+    const menuData = [
+      {
+        id: "sec-pizzas",
+        title: "Pizzas",
+        note: "Chica (1/4mt, 25cm = 5 Porciones) | Grande (1/2mt, 50cm = 10 Porciones)",
+        items: [
+          {
+            name: "Simple de Muzzarella",
+            desc: "Muzzarella, salsa, orégano y oliva.",
+            variants: [
+              { label: PIZZA_CHICA_LABEL, price: 8000 },
+              { label: PIZZA_GRANDE_LABEL, price: 16000 }
+            ]
+          },
+          {
+            name: "Napolitana",
+            desc: "Muzzarella, salsa, orégano, jamón y oliva.",
+            variants: [
+              { label: PIZZA_CHICA_LABEL, price: 8500 },
+              { label: PIZZA_GRANDE_LABEL, price: 17000 }
+            ]
+          },
+          {
+            name: "Napolitana Súper",
+            desc: "Muzzarella, salsa, jamón, rodajas de tomate y ajo.",
+            variants: [
+              { label: PIZZA_CHICA_LABEL, price: 9000 },
+              { label: PIZZA_GRANDE_LABEL, price: 18000 }
+            ]
+          },
+          {
+            name: "Especial",
+            desc: "Muzzarella, salsa, jamón, oliva, morrones y aceitunas.",
+            variants: [
+              { label: PIZZA_CHICA_LABEL, price: 9000 },
+              { label: PIZZA_GRANDE_LABEL, price: 18000 }
+            ]
+          },
+          {
+            name: "A la Crema (Humita)",
+            desc: "Muzzarella, salsa y crema de choclo.",
+            variants: [
+              { label: PIZZA_CHICA_LABEL, price: 8500 },
+              { label: PIZZA_GRANDE_LABEL, price: 17000 }
+            ]
+          },
+          {
+            name: "Fugazzeta",
+            desc: "Muzzarella, salsa, cebolla, oliva y orégano.",
+            variants: [
+              { label: PIZZA_CHICA_LABEL, price: 8500 },
+              { label: PIZZA_GRANDE_LABEL, price: 17000 }
+            ]
+          },
+          {
+            name: "A la Española (Picante)",
+            desc: "Muzzarella, salsa muy picante, porotos y salchicha.",
+            variants: [
+              { label: PIZZA_CHICA_LABEL, price: 9000 },
+              { label: PIZZA_GRANDE_LABEL, price: 18000 }
+            ]
+          },
+          {
+            name: "A la Provenzal",
+            desc: "Salsa, ajo, perejil, oliva y orégano.",
+            variants: [
+              { label: PIZZA_CHICA_LABEL, price: 8500 },
+              { label: PIZZA_GRANDE_LABEL, price: 17000 }
+            ]
+          },
+          {
+            name: "Al Roquefort (Fuerte)",
+            desc: "Roquefort, salsa, oliva y orégano.",
+            variants: [
+              { label: PIZZA_CHICA_LABEL, price: 10000 },
+              { label: PIZZA_GRANDE_LABEL, price: 20000 }
+            ]
+          },
+          {
+            name: "Calabresa",
+            desc: "Muzzarella, salsa, picante longaniza, oliva y orégano.",
+            variants: [
+              { label: PIZZA_CHICA_LABEL, price: 10000 },
+              { label: PIZZA_GRANDE_LABEL, price: 20000 }
+            ]
+          },
+          {
+            name: "Gran Marino",
+            desc: "(Muy Rica) Salsa, atún y cebolla.",
+            variants: [
+              { label: PIZZA_CHICA_LABEL, price: 10000 },
+              { label: PIZZA_GRANDE_LABEL, price: 20000 }
+            ]
+          },
+          {
+            name: "Primavera",
+            desc: "(Recopilación) Roquefort, calabresa king y crema especial.",
+            variants: [
+              { label: PIZZA_CHICA_LABEL, price: 10500 },
+              { label: PIZZA_GRANDE_LABEL, price: 21000 }
+            ]
+          },
+          {
+            name: "Pizza Loca",
+            desc: "Muzzarella, salsa, trocitos de longaniza, roquefort y ajíes.",
+            variants: [
+              { label: PIZZA_CHICA_LABEL, price: 10500 },
+              { label: PIZZA_GRANDE_LABEL, price: 21000 }
+            ]
+          },
+          {
+            name: "Gran King",
+            desc: "Muzzarella, salsa, jamón, aceitunas, morrones, huevo duro, tomate en rodajas, oliva y orégano.",
+            variants: [
+              { label: PIZZA_CHICA_LABEL, price: 10500 },
+              { label: PIZZA_GRANDE_LABEL, price: 21000 }
+            ]
+          },
+          {
+            name: "De Palmitos",
+            desc: "Muzzarella, salsa, palmitos, oliva y orégano.",
+            variants: [
+              { label: PIZZA_CHICA_LABEL, price: 10500 },
+              { label: PIZZA_GRANDE_LABEL, price: 21000 }
+            ]
+          },
+          {
+            name: "Alemana",
+            desc: "Muzzarella, salsa, oliva, panceta y salchichas.",
+            variants: [
+              { label: PIZZA_CHICA_LABEL, price: 10500 },
+              { label: PIZZA_GRANDE_LABEL, price: 21000 }
+            ]
+          },
+          {
+            name: "Kabaret",
+            desc: "Muzzarella, salsa, oliva, panceta, cebolla y huevo.",
+            variants: [
+              { label: PIZZA_CHICA_LABEL, price: 10500 },
+              { label: PIZZA_GRANDE_LABEL, price: 21000 }
+            ]
+          },
+          {
+            name: "Italiana",
+            desc: "Muzzarella, salsa, oliva, tomate, morrones y calabresa.",
+            variants: [
+              { label: PIZZA_CHICA_LABEL, price: 10500 },
+              { label: PIZZA_GRANDE_LABEL, price: 21000 }
+            ]
+          },
+          {
+            name: "Rúcula",
+            desc: "Pizza con rúcula fresca.",
+            variants: [
+              { label: PIZZA_CHICA_LABEL, price: 10000 },
+              { label: PIZZA_GRANDE_LABEL, price: 20000 }
+            ]
+          },
+          {
+            name: "Champiñones",
+            desc: "Pizza con champiñones.",
+            variants: [
+              { label: PIZZA_CHICA_LABEL, price: 10500 },
+              { label: PIZZA_GRANDE_LABEL, price: 21000 }
+            ]
+          },
+          {
+            name: "Agregado de Anchoas",
+            desc: "Adicional extra para tu pizza.",
+            special: true,
+            variants: [
+              { label: PIZZA_CHICA_LABEL, price: 6000 },
+              { label: PIZZA_GRANDE_LABEL, price: 12000 }
+            ]
+          }
+        ]
+      },
+      {
+        id: "sec-sandwiches",
+        title: "Sándwiches",
+        note: "Solo cambia el bife (Hamburguesa, Lomo o Milanesa)",
+        items: [
+          {
+            name: "Común",
+            desc: "Lechuga, tomate, queso y mayonesa.",
+            variants: [
+              { label: "Hamburguesa", price: 9000 },
+              { label: "Lomo", price: 11000 },
+              { label: "Milanesa", price: 12000 }
+            ]
+          },
+          {
+            name: "Napole",
+            desc: "Lechuga, tomate, queso, mayonesa y jamón cocido.",
+            variants: [
+              { label: "Hamburguesa", price: 10000 },
+              { label: "Lomo", price: 11500 },
+              { label: "Milanesa", price: 12500 }
+            ]
+          },
+          {
+            name: "Especial",
+            desc: "Lechuga, mayonesa, tomate, queso y huevo.",
+            variants: [
+              { label: "Hamburguesa", price: 11000 },
+              { label: "Lomo", price: 12000 },
+              { label: "Milanesa", price: 13000 }
+            ]
+          },
+          {
+            name: "Americanos",
+            desc: "Lechuga, tomate, queso, mayonesa, huevos, aceitunas, ajíes y morrones.",
+            variants: [
+              { label: "Hamburguesa", price: 12000 },
+              { label: "Lomo", price: 13000 },
+              { label: "Milanesa", price: 14000 }
+            ]
+          },
+          {
+            name: "Lomo Criollo",
+            desc: "Dos bifes con pan común. ¡RIQUÍSIMO!",
+            variants: [
+              { label: "Común", price: 16000 },
+              { label: "Napole", price: 17000 },
+              { label: "Especial", price: 19000 }
+            ]
+          },
+          {
+            name: "Criollos de Mila",
+            desc: "Sándwich criollo abundante con milanesa.",
+            variants: [
+              { label: "Común", price: 18000 },
+              { label: "Napo", price: 19000 },
+              { label: "Especial", price: 21000 }
+            ]
+          }
+        ]
+      },
+      {
+        id: "sec-especiales",
+        title: "Especialidades de la Casa",
+        note: "Creaciones exclusivas y platos gigantes",
+        items: [
+          {
+            name: "Master Sándwiches al Plato (Exclusivo)",
+            desc: "Lechuga, tomate, queso, mayonesa, huevos, jamón, aceitunas, morrones, zanahorias, remolacha, porotos, arveja y papas fritas.",
+            special: true,
+            variants: [
+              { label: "Hamburguesa", price: 14000 },
+              { label: "Lomo", price: 16000 },
+              { label: "Milanesa", price: 19000 }
+            ]
+          },
+          {
+            name: "Milanesa Pamper Gigante",
+            desc: "Dos milanesas grandes, 2 huevos, queso, jamón, tres rodajas de tomate, lechuga, mostaza, pan y porción de papas fritas.",
+            quote: "“Vos solo no lo terminás... ¡es para dos!”",
+            special: true,
+            variants: [
+              { label: "Entera (Para dos)", price: 25000 },
+              { label: "Media (1/2)", price: 15000 }
+            ]
+          },
+          {
+            name: "Barroluco — ¡Único!",
+            desc: "Nuestra creación: Igual al triple, más 2 bifes de lomo.",
+            special: true,
+            variants: [
+              { label: "Unidad", price: 18000 }
+            ]
+          }
+        ]
+      },
+      {
+        id: "sec-miga",
+        title: "Sándwiches de Miga y Tostados",
+        note: "Frescos y tostados a la plancha",
+        items: [
+          {
+            name: "Sándwich de Atún",
+            desc: "Queso, tomates en rodajas y mayonesa.",
+            variants: [{ label: "Unidad", price: 11000 }]
+          },
+          {
+            name: "Sándwich de Miga",
+            desc: "Queso, jamón cocido y mayonesa.",
+            variants: [{ label: "Unidad", price: 10000 }]
+          },
+          {
+            name: "Triple Común",
+            desc: "Queso, jamón, mayonesa, tomate y lechuga.",
+            variants: [{ label: "Unidad", price: 11000 }]
+          },
+          {
+            name: "Triple Americano",
+            desc: "Queso, jamón, mayonesa, tomate, lechuga, ajíes, morrones y aceitunas.",
+            variants: [{ label: "Unidad", price: 12000 }]
+          },
+          {
+            name: "Frío Vegetariano",
+            desc: "Mayonesa, queso y morrones.",
+            variants: [{ label: "Unidad", price: 10000 }]
+          },
+          {
+            name: "Tostado Carlito (a la plancha)",
+            desc: "Clásico carlito dorado a la plancha.",
+            variants: [{ label: "Unidad", price: 11000 }]
+          },
+          {
+            name: "Tostado Triple (Común)",
+            desc: "Triple tostado calentito.",
+            variants: [{ label: "Unidad", price: 12000 }]
+          },
+          {
+            name: "Tostado Triple (Americano)",
+            desc: "Triple americano tostado.",
+            variants: [{ label: "Unidad", price: 13000 }]
+          }
+        ]
+      },
+      {
+        id: "sec-papas",
+        title: "Papas",
+        note: "Acompañamientos crocantes",
+        items: [
+          {
+            name: "Papas Rejillas",
+            desc: "Porción de papas rejillas crocantes (consultar adicional con queso cheddar).",
+            variants: [{ label: "Porción", price: 5000 }]
+          }
+        ]
+      },
+      {
+        id: "sec-picadas",
+        title: "Picadas",
+        note: "Ideales para compartir",
+        items: [
+          {
+            name: "Milanesa Picada",
+            desc: "Trozos de milanesa crocante ideales para picar.",
+            variants: [
+              { label: "Chica", price: 10000 },
+              { label: "Grande", price: 16000 }
+            ]
+          }
+        ]
+      },
+      {
+        id: "sec-bebidas",
+        title: "Bebidas",
+        note: "Gaseosas, cervezas, vinos y aguas",
+        items: [
+          {
+            name: "Gaseosas",
+            desc: "Opciones disponibles para acompañar tu pedido.",
+            variants: [
+              { label: "1 Litro 1/2", price: 7000 },
+              { label: "1 Litro", price: 6000 },
+              { label: "Chica lata", price: 3500 }
+            ]
+          },
+          {
+            name: "Cervezas",
+            desc: "Variedades disponibles en stock.",
+            variants: [
+              { label: "Negra y Stella", price: 10000 },
+              { label: "Brahma", price: 8000 },
+              { label: "Imperial Golden", price: 9000 }
+            ]
+          },
+          {
+            name: "Cervezas chicas",
+            desc: "Consultá disponibilidad y variedades.",
+            variants: [
+              { label: "Consulta", price: 0 }
+            ]
+          },
+          {
+            name: "Vinos",
+            desc: "Precio y variedad a consultar.",
+            variants: [
+              { label: "Variedad a consultar", price: 0 }
+            ]
+          },
+          {
+            name: "Agua Mineral",
+            desc: "Agua mineral bien fría.",
+            variants: [
+              { label: "Chica", price: 3000 },
+              { label: "Grande", price: 4500 }
+            ]
+          },
+          {
+            name: "Agua Saborizada",
+            desc: "Botella de 1 litro 1/2.",
+            variants: [
+              { label: "1 Litro 1/2", price: 5000 }
+            ]
+          }
+        ]
+      }
+    ];
+
+    function formatMoney(num) {
+      return "$" + num.toLocaleString("es-AR");
+    }
+
+    let welcomeTimer = null;
+
+    function dismissWelcome() {
+      const backdrop = document.getElementById("welcome-backdrop");
+      if (backdrop && !backdrop.classList.contains("hide")) {
+        backdrop.classList.add("hide");
+      }
+      if (welcomeTimer) {
+        clearTimeout(welcomeTimer);
+        welcomeTimer = null;
+      }
+    }
+
+    function initWelcomePopup() {
+      welcomeTimer = setTimeout(() => {
+        dismissWelcome();
+      }, 2000);
+    }
+
+    function initScrollReveal() {
+      const cards = document.querySelectorAll(".dish-card");
+      if (!("IntersectionObserver" in window)) {
+        cards.forEach(c => c.classList.add("reveal"));
+        return;
+      }
+
+      const observer = new IntersectionObserver((entries, obs) => {
+        entries.forEach((entry, idx) => {
+          if (entry.isIntersecting) {
+            setTimeout(() => {
+              entry.target.classList.add("reveal");
+            }, (idx % 4) * 60);
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08, rootMargin: "0px 0px -20px 0px" });
+
+      cards.forEach(card => observer.observe(card));
+    }
+
+    function renderMenu() {
+      const container = document.getElementById("menu-container");
+      container.innerHTML = menuData.map(section => `
+        <section class="menu-section" id="${section.id}">
+          <div class="section-header">
+            <h2 class="section-title">${section.title}</h2>
+            <span class="section-note">${section.note}</span>
+          </div>
+          <div class="items-grid">
+            ${section.items.map(item => `
+              <article class="dish-card ${item.special ? 'special-card' : ''}">
+                <div>
+                  <span class="dish-title-highlight">${item.name}</span>
+                  <p class="dish-desc">
+                    ${item.desc}
+                    ${item.quote ? `<span class="dish-quote">${item.quote}</span>` : ''}
+                  </p>
+                </div>
+                <div class="variants-list">
+                  ${item.variants.map(v => {
+                    const priceText = v.price > 0 ? formatMoney(v.price) : "A consultar";
+                    return `
+                      <div class="variant-row">
+                        <span class="variant-label">${v.label}</span>
+                        <span class="variant-price">${priceText}</span>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </article>
+            `).join('')}
+          </div>
+        </section>
+      `).join('');
+      initScrollReveal();
+    }
+
+    function initScrollSpy() {
+      const sections = document.querySelectorAll(".menu-section");
+      const navLinks = document.querySelectorAll(".nav-pill");
+      const navWrapper = document.getElementById("nav-wrapper");
+
+      window.addEventListener("scroll", () => {
+        let currentId = "";
+        const scrollPos = window.scrollY + 120;
+
+        sections.forEach(sec => {
+          if (scrollPos >= sec.offsetTop) {
+            currentId = sec.getAttribute("id");
+          }
+        });
+
+        navLinks.forEach(link => {
+          link.classList.remove("active");
+          if (link.getAttribute("href") === `#${currentId}`) {
+            link.classList.add("active");
+            const linkRect = link.getBoundingClientRect();
+            const wrapRect = navWrapper.getBoundingClientRect();
+            if (linkRect.left < wrapRect.left || linkRect.right > wrapRect.right) {
+              link.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+            }
+          }
+        });
+      });
+    }
+
+    initWelcomePopup();
+    renderMenu();
+    initScrollSpy();
+  </script>
+</body>
+</html>
